@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beam obstacle / map themes</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; background: #101722; color: #edf3fa; font: 13px system-ui, sans-serif; }
+    main { max-width: 820px; margin: auto; }
+    h1 { margin: 0 0 6px; font-size: 21px; }
+    .intro { margin: 0 0 16px; color: #a9bbcc; }
+    section { display: grid; grid-template-columns: 155px minmax(0, 1fr); align-items: center; border-top: 1px solid #43525f; background: #1c2936; }
+    .label { padding: 12px; }
+    h2 { margin: 0 0 5px; font-size: 14px; }
+    .style { margin: 0; color: #b5c6d5; font-size: 11px; }
+    img { display: block; width: 100%; height: auto; }
+    @media (max-width: 550px) { body { padding: 10px; } section { grid-template-columns: 115px minmax(0, 1fr); } h2 { font-size: 12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>One obstacle / seven map themes</h1>
+    <p class="intro">Central mast and rocking crossbar. Models shown level under the same lighting.</p>
+    <div id="models"></div>
+  </main>
+  <script type="module">
+    import * as THREE from 'three';
+    import { MAPS } from '/src/maps/catalog.js';
+    import { getObstacleModel } from '/src/obstacles/models.js';
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(640, 112);
+    renderer.setPixelRatio(1.5);
+    renderer.setClearColor('#435563');
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight('#f4f8ff', '#8b9ba7', 2.3));
+    const key = new THREE.DirectionalLight('#fff5e7', 2.2);
+    key.position.set(-4, 8, 10);
+    scene.add(key);
+    const camera = new THREE.OrthographicCamera(-16.3, 16.3, 2.8525, -2.8525, 0.1, 100);
+    camera.position.set(0, 3.8, 25);
+    camera.lookAt(0, 2.5, 0);
+
+    for (const map of MAPS) {
+      const model = getObstacleModel(map.id, 'laser').clone();
+      const beam = model.getObjectByName('laser-beam');
+      if (beam) beam.rotation.z = 0;
+      scene.add(model);
+      renderer.render(scene, camera);
+
+      const row = document.createElement('section');
+      const label = document.createElement('div');
+      label.className = 'label';
+      const heading = document.createElement('h2');
+      heading.textContent = map.name;
+      const style = document.createElement('p');
+      style.className = 'style';
+      style.textContent = map.style;
+      label.append(heading, style);
+      const image = document.createElement('img');
+      image.src = renderer.domElement.toDataURL();
+      image.alt = `${map.name}: central-post beam obstacle`;
+      row.append(label, image);
+      document.querySelector('#models').append(row);
+      scene.remove(model);
+    }
+    renderer.dispose();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Map obstacle review</title><style>body{margin:20px;background:#101722;color:#e7eef5;font:13px system-ui}h1{font-size:22px}section{display:grid;grid-template-columns:120px repeat(7,minmax(0,1fr));align-items:center;border-top:1px solid #314253}section>div{min-width:0;text-align:center}img{display:block;width:100%}h2{font-size:13px}header{display:grid;grid-template-columns:120px repeat(7,minmax(0,1fr));text-align:center;color:#97b7ca}</style></head><body><h1>Seven worlds / seven obstacle types</h1><header><span>MAP</span><span>Pillar</span><span>Block</span><span>Moving block</span><span>Side barrier</span><span>Wall</span><span>Sweep gate</span><span>Boost</span></header><main></main><script type="module">
+import * as THREE from 'three';
+import {MAPS} from '/src/maps/catalog.js';
+import {OBSTACLE_TYPES,getMapObstacleTypes,getObstacleModel} from '/src/obstacles/models.js';
+document.querySelector('h1').textContent = `${MAPS.length} worlds / obstacle themes`;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(220,150);renderer.setPixelRatio(1);renderer.setClearColor('#172432');
+const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#f1f6ff','#7e8b93',2));const key=new THREE.DirectionalLight('#fff1dc',2);key.position.set(-4,8,6);scene.add(key);
+for(const map of MAPS){const row=document.createElement('section');row.innerHTML='<h2>'+map.name+'</h2>';document.querySelector('main').append(row);for(const type of OBSTACLE_TYPES){
+if(!getMapObstacleTypes(map.id).includes(type)){const cell=document.createElement('div');cell.textContent='City structures';row.append(cell);continue;}
+const model=getObstacleModel(map.id,type).clone();scene.add(model);const b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());const span=Math.max(s.x/1.46,s.y,s.z)*1.15;const camera=new THREE.OrthographicCamera(-span*.78,span*.78,span*.53,-span*.53,.1,200);camera.position.copy(c).add(new THREE.Vector3(7,6,12));camera.lookAt(c);renderer.render(scene,camera);const cell=document.createElement('div'),image=document.createElement('img');image.src=renderer.domElement.toDataURL();image.alt=map.name+' '+type;cell.append(image);row.append(cell);scene.remove(model);}}
+renderer.dispose();
+</script></body></html>
